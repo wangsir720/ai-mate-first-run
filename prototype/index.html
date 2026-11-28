@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Mate 首次使用体验原型</title>
+<style>
+  :root{
+    --bg:#0B1020; --panel:#141B2E; --panel2:#1B2540; --line:#26314D;
+    --text:#E8EDF7; --sub:#8C9AB5; --brand:#5B8CFF; --brand2:#8B5CF6;
+    --ok:#34D399; --warn:#FBBF24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    background:#060913;color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    display:flex;justify-content:center;align-items:flex-start;gap:32px;
+    padding:28px 16px;min-height:100vh;flex-wrap:wrap;
+  }
+  .phone{
+    width:375px;height:720px;background:var(--bg);border-radius:38px;
+    border:1px solid var(--line);position:relative;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.6);flex:0 0 auto;
+  }
+  .screen{
+    position:absolute;inset:0;padding:52px 24px 26px;display:none;
+    flex-direction:column;
+  }
+  .screen.on{display:flex;animation:in .32s ease}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .step{font-size:12px;color:var(--sub);letter-spacing:.5px;margin-bottom:10px}
+  h1{font-size:23px;line-height:1.35;font-weight:700;margin-bottom:10px}
+  h1 em{font-style:normal;color:var(--brand)}
+  p.lead{font-size:13.5px;line-height:1.75;color:var(--sub)}
+  .grow{flex:1}
+  .btn{
+    width:100%;padding:15px;border:none;border-radius:14px;cursor:pointer;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+    color:#fff;font-size:15px;font-weight:600;letter-spacing:.5px;
+  }
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub);font-weight:400;font-size:13px;padding:11px;margin-top:10px}
+  .orb{
+    width:132px;height:132px;border-radius:50%;margin:34px auto 22px;
+    background:radial-gradient(circle at 34% 30%,#7FA8FF,#3B5BDB 45%,#1B2540 78%);
+    box-shadow:0 0 0 1px rgba(91,140,255,.35),0 0 48px rgba(91,140,255,.35);
+    display:flex;align-items:center;justify-content:center;font-size:13px;color:#DCE7FF;
+  }
+  .orb.pulse{animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 1px rgba(91,140,255,.35),0 0 30px rgba(91,140,255,.3)}
+    50%{box-shadow:0 0 0 1px rgba(91,140,255,.6),0 0 64px rgba(91,140,255,.55)}}
+  .scan{margin:26px 0 8px;font-size:13px;color:var(--sub);text-align:center;min-height:20px}
+  .found{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:6px;
+  }
+  .found .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .found b{font-size:14px;font-weight:600}
+  .found span{display:block;font-size:11.5px;color:var(--sub);margin-top:3px}
+  .perm{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;
+  }
+  .perm .txt{flex:1}
+  .perm b{font-size:13.5px;display:block;margin-bottom:4px}
+  .perm small{font-size:11.5px;color:var(--sub);line-height:1.6;display:block}
+  .sw{
+    width:44px;height:26px;border-radius:99px;background:#2A3550;position:relative;
+    cursor:pointer;flex:0 0 auto;transition:.2s;margin-top:2px;
+  }
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#7C89A6;transition:.2s}
+  .sw.on{background:var(--brand)}
+  .sw.on::after{left:21px;background:#fff}
+  .req{font-size:10px;color:var(--warn);border:1px solid rgba(251,191,36,.4);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+  .hold{
+    width:118px;height:118px;border-radius:50%;margin:30px auto 14px;
+    border:2px solid var(--brand);display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:#CFE0FF;user-select:none;cursor:pointer;position:relative;overflow:hidden;
+  }
+  .hold .fill{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(91,140,255,.25);transition:height .1s linear}
+  .hold span{position:relative;z-index:2}
+  .cards{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;
+    cursor:pointer;transition:.18s;
+  }
+  .card:hover{border-color:var(--brand);background:var(--panel2)}
+  .card.sel{border-color:var(--brand);background:var(--panel2);box-shadow:0 0 0 1px var(--brand) inset}
+  .card b{font-size:14px;display:block;margin-bottom:4px}
+  .card small{font-size:11.5px;color:var(--sub);line-height:1.6}
+  .time{display:flex;gap:8px;margin-top:14px}
+  .chip{
+    flex:1;text-align:center;padding:12px;border-radius:12px;background:var(--panel);
+    border:1px solid var(--line);font-size:13px;cursor:pointer;
+  }
+  .chip.sel{border-color:var(--brand);background:var(--panel2)}
+  .done{text-align:center;margin:auto 0}
+  .done .tick{
+    width:88px;height:88px;border-radius:50%;background:rgba(52,211,153,.14);
+    border:1px solid rgba(52,211,153,.5);display:flex;align-items:center;justify-content:center;
+    font-size:38px;color:var(--ok);margin:0 auto 18px;
+  }
+  .hud{
+    position:absolute;top:0;left:0;right:0;height:26px;display:flex;align-items:center;
+    justify-content:center;font-size:10.5px;color:#5B6884;letter-spacing:.6px;
+    border-bottom:1px solid rgba(38,49,77,.6);background:rgba(11,16,32,.9);
+  }
+  .side{
+    width:390px;background:#0A101E;border:1px solid var(--line);border-radius:18px;
+    padding:18px 18px 14px;flex:0 0 auto;max-height:720px;display:flex;flex-direction:column;
+  }
+  .side h2{font-size:13px;letter-spacing:.8px;color:#9FB0CE;margin-bottom:4px;font-weight:600}
+  .side .hint{font-size:11px;color:#5B6884;margin-bottom:12px;line-height:1.6}
+  .log{flex:1;overflow-y:auto;font-family:Consolas,Menlo,monospace;font-size:11.5px;line-height:1.9}
+  .log div{padding:3px 0;border-bottom:1px dashed rgba(38,49,77,.7);color:#8FA6C9}
+  .log b{color:var(--brand);font-weight:600}
+  .log i{color:#5B6884;font-style:normal}
+  .reset{
+    margin-top:12px;padding:9px;border-radius:10px;border:1px solid var(--line);
+    background:transparent;color:#8C9AB5;font-size:12px;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="hud">AI MATE · 首次使用体验</div>
+
+  <!-- 1 配对 -->
+  <section class="screen on" id="s1">
+    <div class="step">01 / 05 · 找到它</div>
+    <h1>把 Mate 放在<em>手机旁边</em><br>我们一起开始</h1>
+    <p class="lead">它会自己出现，不用进设置里翻蓝牙。</p>
+    <div class="orb pulse" id="orb1">等待发现</div>
+    <div class="scan" id="scan1">正在搜索附近的 Mate…</div>
+    <div id="found1"></div>
+    <div class="grow"></div>
+    <button class="btn" id="b1" disabled>开始配对</button>
+    <button class="btn ghost" id="skip1">它没亮，看看怎么开机</button>
+  </section>
+
+  <!-- 2 权限 -->
+  <section class="screen" id="s2">
+    <div class="step">02 / 05 · 说清楚要什么</div>
+    <h1>三件事要先跟你讲<em>明白</em></h1>
+    <p class="lead">只开现在就要用的，其余以后再说。</p>
+    <div style="margin-top:18px">
+      <div class="perm">
+        <div class="txt"><b>麦克风<span class="req">必须</span></b>
+          <small>它靠听你说话干活。不录音，只在你喊它之后才开始听。</small></div>
+        <div class="sw on" data-k="mic"></div>
+      </div>
+      <div class="perm">
+        <div class="txt"><b>通知</b>
+          <small>每天一次早安播报、提醒到点叫你。关了它就只剩手动唤醒。</small></div>
+        <div class="sw on" data-k="notify"></div>
+      </div>
+      <div class="perm">
+        <div class="txt"><b>位置</b>
+          <small>只在你问"附近"的时候用。不开启也能用，就是问不了附近。</small></div>
+        <div class="sw" data-k="loc"></div>
+      </div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="b2">同意并继续</button>
+    <button class="btn ghost" id="skip2">先不授权，只用最基础功能</button>
+  </section>
+
+  <!-- 3 唤醒 -->
+  <section class="screen" id="s3">
+    <div class="step">03 / 05 · 叫它一次</div>
+    <h1>按住这个圆，<em>说一句话</em></h1>
+    <p class="lead">第一次用按键唤醒，比喊唤醒词更稳。学会之后你可以改成直接喊。</p>
+    <div class="hold" id="hold"><div class="fill" id="fill"></div><span id="holdTxt">按住说话</span></div>
+    <div class="scan" id="heard">（松手后这里会显示它听到了什么）</div>
+    <div class="grow"></div>
+    <button class="btn" id="b3" disabled>下一步</button>
+  </section>
+
+  <!-- 4 第一个任务 -->
+  <section class="screen" id="s4">
+    <div class="step">04 / 05 · 让它帮一次忙</div>
+    <h1>先试一个，<em>三秒内能成</em></h1>
+    <p class="lead">第一次必须一次成功。选一个你明天就会用到的。</p>
+    <div class="cards">
+      <div class="card" data-t="find_phone"><b>帮我找手机</b><small>它会响一声，你循着声音找。成功率最高，不需要任何额外授权。</small></div>
+      <div class="card" data-t="quick_note"><b>记一笔</b><small>说一句话，它记下来。适合开会、开车、手上有东西的时候。</small></div>
+      <div class="card" data-t="tomorrow_remind"><b>明天提醒我</b><small>说时间和事，它到点叫你。要用到通知权限。</small></div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="b4" disabled>就这个</button>
+  </section>
+
+  <!-- 5 结果 + 养成 -->
+  <section class="screen" id="s5">
+    <div class="step">05 / 05 · 留住它</div>
+    <div class="done">
+      <div class="tick">✓</div>
+      <h1 style="font-size:20px">成了</h1>
+      <p class="lead" id="result5">它已经记住这件事了。</p>
+    </div>
+    <div style="margin-top:26px">
+      <p class="lead" style="margin-bottom:12px">要不要每天早上它跟你说一句今天的事？</p>
+      <div class="time" id="times">
+        <div class="chip" data-v="07:30">07:30</div>
+        <div class="chip sel" data-v="08:00">08:00</div>
+        <div class="chip" data-v="08:30">08:30</div>
+      </div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="b5">就这样，开始用</button>
+    <button class="btn ghost" id="skip5">不用，我自己叫它</button>
+  </section>
+</div>
+
+<div class="side">
+  <h2>埋点事件流（实时）</h2>
+  <div class="hint">原型每走一步就上报一次，用来核对「这步到底有没有被验证」。留空说明这一步的埋点还没想清楚。</div>
+  <div class="log" id="log"></div>
+  <button class="reset" id="reset">重置原型</button>
+</div>
+
+<script>
+(function(){
+  var STEP = {cur:0, picked:null, perms:{mic:true, notify:true, loc:false}, wakeAt:null, morning:"08:00", ms:0};
+  var logEl = document.getElementById("log");
+
+  function track(evt, params){
+    var t = new Date();
+    var ts = String(t.getMinutes()).padStart(2,"0")+":"+String(t.getSeconds()).padStart(2,"0");
+    var kv = Object.keys(params||{}).map(function(k){return k+"="+params[k]}).join(" ");
+    var d = document.createElement("div");
+    d.innerHTML = "<i>"+ts+"</i>  <b>"+evt+"</b>  "+kv;
+    logEl.appendChild(d);
+    logEl.scrollTop = logEl.scrollHeight;
+    STEP.ms = 0;
+  }
+
+  function show(id){
+    var all = document.querySelectorAll(".screen");
+    for (var i=0;i<all.length;i++) all[i].classList.remove("on");
+    document.getElementById(id).classList.add("on");
+    STEP.cur = parseInt(id.slice(1),10);
+    track("screen_view", {screen:id, step:STEP.cur});
+  }
+
+  /* 1 配对 */
+  setTimeout(function(){
+    document.getElementById("scan1").textContent = "已找到 1 台设备，信号强";
+    document.getElementById("found1").innerHTML =
+      '<div class="found"><div class="dot"></div><div><b>Mate 已就绪</b><span>电量 78% · 距离很近</span></div></div>';
+    document.getElementById("orb1").textContent = "已发现";
+    document.getElementById("orb1").classList.remove("pulse");
+    document.getElementById("b1").disabled = false;
+    track("device_found", {rssi:"strong", battery:78, elapsed_ms:1800});
+  }, 1900);
+
+  document.getElementById("b1").onclick = function(){
+    track("pair_start", {method:"ble_auto"});
+    document.getElementById("b1").textContent = "配对中…";
+    var self = this;
+    setTimeout(function(){
+      track("pair_success", {duration_ms:2200});
+      show("s2");
+      self.textContent = "开始配对";
+    }, 1100);
+  };
+  document.getElementById("skip1").onclick = function(){
+    track("help_open", {topic:"power_on"});
+  };
+
+  /* 2 权限 */
+  var sws = document.querySelectorAll(".sw");
+  for (var i=0;i<sws.length;i++){
+    sws[i].onclick = function(){
+      var k = this.dataset.k;
+      if (k === "mic") return;              // 必选项不给关
+      this.classList.toggle("on");
+      STEP.perms[k] = this.classList.contains("on");
+      track("permission_toggle", {name:k, on:STEP.perms[k]});
+    };
+  }
+  document.getElementById("b2").onclick = function(){
+    track("permission_submit", STEP.perms);
+    show("s3");
+  };
+  document.getElementById("skip2").onclick = function(){
+    STEP.perms = {mic:true, notify:false, loc:false};
+    track("permission_skip", {});
+    show("s3");
+  };
+
+  /* 3 唤醒 */
+  var hold = document.getElementById("hold"), fill = document.getElementById("fill");
+  var timer = null, started = 0;
+  function startHold(e){
+    e.preventDefault();
+    started = Date.now();
+    fill.style.height = "0%";
+    document.getElementById("holdTxt").textContent = "在听…";
+    track("wake_attempt", {method:"hold_button"});
+    timer = setInterval(function(){
+      var p = Math.min(100, (Date.now()-started)/15);
+      fill.style.height = p + "%";
+      if (p >= 100) finishHold();
+    }, 30);
+  }
+  function finishHold(){
+    clearInterval(timer); timer = null;
+    var dur = Date.now() - started;
+    fill.style.height = "0%";
+    document.getElementById("holdTxt").textContent = "按住说话";
+    document.getElementById("heard").textContent = "「今天下午三点提醒我交周报」";
+    document.getElementById("b3").disabled = false;
+    STEP.wakeAt = dur;
+    track("wake_success", {method:"hold_button", hold_ms:dur});
+  }
+  hold.addEventListener("mousedown", startHold);
+  hold.addEventListener("touchstart", startHold);
+  function endHold(){ if (timer){ clearInterval(timer); timer=null;
+    fill.style.height="0%"; document.getElementById("holdTxt").textContent="按住说话";
+    track("wake_abort", {held_ms: Date.now()-started}); } }
+  hold.addEventListener("mouseup", endHold);
+  hold.addEventListener("mouseleave", endHold);
+  hold.addEventListener("touchend", endHold);
+
+  document.getElementById("b3").onclick = function(){ show("s4"); };
+
+  /* 4 任务 */
+  var cards = document.querySelectorAll(".card");
+  for (var j=0;j<cards.length;j++){
+    cards[j].onclick = function(){
+      for (var k=0;k<cards.length;k++) cards[k].classList.remove("sel");
+      this.classList.add("sel");
+      STEP.picked = this.dataset.t;
+      document.getElementById("b4").disabled = false;
+      track("first_task_select", {task:STEP.picked});
+    };
+  }
+  var LABEL = {find_phone:"手机响了一声，就在沙发缝里。", quick_note:"记下了，晚上回家能看到。",
+               tomorrow_remind:"明天 15:00 会叫你交周报。"};
+  document.getElementById("b4").onclick = function(){
+    track("first_task_result", {task:STEP.picked, success:true, latency_ms:1400});
+    document.getElementById("result5").textContent = LABEL[STEP.picked] || "完成了。";
+    show("s5");
+  };
+
+  /* 5 养成 */
+  var chips = document.querySelectorAll(".chip");
+  for (var m=0;m<chips.length;m++){
+    chips[m].onclick = function(){
+      for (var n=0;n<chips.length;n++) chips[n].classList.remove("sel");
+      this.classList.add("sel");
+      STEP.morning = this.dataset.v;
+      track("habit_time_select", {time:STEP.morning});
+    };
+  }
+  document.getElementById("b5").onclick = function(){
+    track("onboarding_complete", {task:STEP.picked, morning_brief:true, time:STEP.morning,
+                                  perms:JSON.stringify(STEP.perms)});
+    alert("原型走到这里就结束了。\n\n接下来该看的是：3 天后还有没有人在用（d3_retention）。");
+  };
+  document.getElementById("skip5").onclick = function(){
+    track("habit_skip", {reason:"user_opt_out"});
+    alert("这一步跳过会被记下来。跳过率是判断「早安播报该不该放首发」的直接依据。");
+  };
+
+  document.getElementById("reset").onclick = function(){
+    logEl.innerHTML = ""; STEP.picked=null; STEP.ms=0;
+    document.getElementById("b1").disabled = true;
+    document.getElementById("b3").disabled = true;
+    document.getElementById("b4").disabled = true;
+    show("s1");
+  };
+
+  track("screen_view", {screen:"s1", step:1});
+})();
+</script>
+</body>
+</html>
