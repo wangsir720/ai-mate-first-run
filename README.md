@@ -63,7 +63,21 @@ python -m unittest discover -s tests
 
 原型直接双击 `prototype/index.html` 用浏览器打开即可，无需构建、无需依赖。
 
-## 6. 实测输出
+## 6. 结果演示
+
+原型：左边是用户在手机上看到的画面，右边是随操作实时刷新的埋点流。
+
+![原型界面](assets/screenshots/demo-01-prototype.png)
+
+五步漏斗（`python scripts/funnel.py`，合成样本 120 人）：
+
+![漏斗输出](assets/screenshots/demo-02-funnel.png)
+
+原型与 PRD 的一致性检查（`python scripts/check_proto.py`）：
+
+![一致性检查](assets/screenshots/demo-03-consistency.png)
+
+下面是对应的纯文本，方便复制核对。
 
 一致性检查：
 
